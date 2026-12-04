@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/layout :: head('班级管理')}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{common/layout :: sidebar('class')}"></aside>
+    <main class="main">
+        <header th:replace="~{common/layout :: topbar}"></header>
+        <div class="content">
+
+            <div class="alert alert-success" th:if="${msg}" th:text="${msg}"></div>
+            <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span>班级列表</span>
+                    <a class="btn btn-primary" th:href="@{/class(add=true)}">新增班级</a>
+                </div>
+                <div class="card-body">
+                    <form class="filter-bar" method="get" th:action="@{/class}">
+                        <input type="text" name="keyword" th:value="${keyword}" placeholder="班级编号 / 名称 / 专业">
+                        <button class="btn btn-primary" type="submit">查询</button>
+                        <a class="btn" th:href="@{/class}">重置</a>
+                        <span class="spacer"></span>
+                        <span style="color:#7b8798">共 <b th:text="${page.total}">0</b> 条记录</span>
+                    </form>
+
+                    <div class="table-wrap">
+                        <table class="data">
+                            <thead>
+                            <tr>
+                                <th>班级编号</th>
+                                <th>班级名称</th>
+                                <th>专业</th>
+                                <th>年级</th>
+                                <th>班主任</th>
+                                <th>学生人数</th>
+                                <th>备注</th>
+                                <th>操作</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="c : ${page.list}">
+                                <td th:text="${c.classNo}">C2301</td>
+                                <td th:text="${c.className}">计算机2301</td>
+                                <td th:text="${c.major}">计算机科学与技术</td>
+                                <td th:text="${c.grade}">2023</td>
+                                <td th:text="${c.teacherName}">张伟</td>
+                                <td th:text="${c.studentCount}">0</td>
+                                <td th:text="${c.remark}"></td>
+                                <td class="actions">
+                                    <a class="btn-link" th:href="@{/class(editId=${c.id})}">编辑</a>
+                                    <form style="display:inline" method="post" th:action="@{/class/delete}"
+                                          onsubmit="return confirm('确认删除该班级吗？')">
+                                        <input type="hidden" name="id" th:value="${c.id}">
+                                        <button class="btn-link danger" type="submit">删除</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(page.list)}">
+                                <td colspan="8" class="empty">暂无班级数据</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="pagination" th:if="${page.pages > 0}">
+                        <span th:text="${'共 ' + page.total + ' 条 / ' + page.pages + ' 页'}"></span>
+                        <a class="page-btn" th:classappend="${!page.hasPrev} ? 'disabled' : ''"
+                           th:href="@{/class(pageNum=${page.prevPage}, keyword=${keyword})}">上一页</a>
+                        <span th:text="${page.pageNum + ' / ' + page.pages}"></span>
+                        <a class="page-btn" th:classappend="${!page.hasNext} ? 'disabled' : ''"
+                           th:href="@{/class(pageNum=${page.nextPage}, keyword=${keyword})}">下一页</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" th:if="${showForm}">
+                <div class="card-header">
+                    <span th:text="${form.id == null} ? '新增班级' : '修改班级'">新增班级</span>
+                </div>
+                <div class="card-body">
+                    <form method="post" th:action="@{/class/save}">
+                        <input type="hidden" name="id" th:value="${form.id}">
+                        <div class="form-grid">
+                            <div class="form-item">
+                                <label>班级编号 *</label>
+                                <input type="text" name="classNo" th:value="${form.classNo}" maxlength="20" required>
+                            </div>
+                            <div class="form-item">
+                                <label>班级名称 *</label>
+                                <input type="text" name="className" th:value="${form.className}" maxlength="50" required>
+                            </div>
+                            <div class="form-item">
+                                <label>专业</label>
+                                <input type="text" name="major" th:value="${form.major}" maxlength="50">
+                            </div>
+                            <div class="form-item">
+                                <label>年级</label>
+                                <input type="text" name="grade" th:value="${form.grade}" maxlength="10">
+                            </div>
+                            <div class="form-item">
+                                <label>班主任</label>
+                                <select name="teacherId">
+                                    <option value="">请选择班主任</option>
+                                    <option th:each="t : ${teachers}" th:value="${t.id}"
+                                            th:text="${t.name + '（' + t.title + '）'}"
+                                            th:selected="${form.teacherId != null and form.teacherId == t.id}"></option>
+                                </select>
+                            </div>
+                            <div class="form-item">
+                                <label>备注</label>
+                                <input type="text" name="remark" th:value="${form.remark}" maxlength="200">
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button class="btn btn-primary" type="submit">保存</button>
+                            <a class="btn" th:href="@{/class}">取消</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+</body>
+</html>

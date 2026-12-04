@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.sms.mapper.CourseMapper">
+
+    <sql id="whereClause">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (c.course_no LIKE CONCAT('%', #{keyword}, '%')
+                     OR c.course_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="teacherId != null">
+                AND c.teacher_id = #{teacherId}
+            </if>
+            <if test="semester != null and semester != ''">
+                AND c.semester = #{semester}
+            </if>
+        </where>
+    </sql>
+
+    <select id="list" resultType="Course">
+        SELECT c.*, t.name AS teacherName,
+               (SELECT COUNT(*) FROM course_selection cs WHERE cs.course_id = c.id) AS selectedCount
+        FROM course c
+        LEFT JOIN teacher t ON c.teacher_id = t.id
+        <include refid="whereClause"/>
+        ORDER BY c.id
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*)
+        FROM course c
+        <include refid="whereClause"/>
+    </select>
+
+    <select id="findById" resultType="Course">
+        SELECT c.*, t.name AS teacherName FROM course c
+        LEFT JOIN teacher t ON c.teacher_id = t.id
+        WHERE c.id = #{id}
+    </select>
+
+    <select id="listAll" resultType="Course">
+        SELECT c.*, t.name AS teacherName FROM course c
+        LEFT JOIN teacher t ON c.teacher_id = t.id
+        ORDER BY c.course_no
+    </select>
+
+    <select id="listSelectable" resultType="Course">
+        SELECT c.*, t.name AS teacherName,
+               (SELECT COUNT(*) FROM course_selection cs WHERE cs.course_id = c.id) AS selectedCount
+        FROM course c
+        LEFT JOIN teacher t ON c.teacher_id = t.id
+        WHERE c.id NOT IN (SELECT course_id FROM course_selection WHERE student_id = #{studentId})
+        <if test="keyword != null and keyword != ''">
+            AND (c.course_no LIKE CONCAT('%', #{keyword}, '%') OR c.course_name LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY c.id
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO course (course_no, course_name, credit, hours, course_type, teacher_id, semester, capacity)
+        VALUES (#{courseNo}, #{courseName}, #{credit}, #{hours}, #{courseType}, #{teacherId}, #{semester}, #{capacity})
+    </insert>
+
+    <update id="update">
+        UPDATE course
+        SET course_no = #{courseNo},
+            course_name = #{courseName},
+            credit = #{credit},
+            hours = #{hours},
+            course_type = #{courseType},
+            teacher_id = #{teacherId},
+            semester = #{semester},
+            capacity = #{capacity}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM course WHERE id = #{id}
+    </delete>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM course
+    </select>
+</mapper>

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.sms.mapper.TeacherMapper">
+
+    <select id="list" resultType="Teacher">
+        SELECT t.*, (SELECT COUNT(*) FROM course c WHERE c.teacher_id = t.id) AS courseCount
+        FROM teacher t
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (t.teacher_no LIKE CONCAT('%', #{keyword}, '%')
+                     OR t.name LIKE CONCAT('%', #{keyword}, '%')
+                     OR t.dept LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY t.id
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM teacher t
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (t.teacher_no LIKE CONCAT('%', #{keyword}, '%')
+                     OR t.name LIKE CONCAT('%', #{keyword}, '%')
+                     OR t.dept LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+    </select>
+
+    <select id="findById" resultType="Teacher">
+        SELECT * FROM teacher WHERE id = #{id}
+    </select>
+
+    <select id="listAll" resultType="Teacher">
+        SELECT * FROM teacher ORDER BY teacher_no
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO teacher (teacher_no, name, gender, title, phone, email, dept)
+        VALUES (#{teacherNo}, #{name}, #{gender}, #{title}, #{phone}, #{email}, #{dept})
+    </insert>
+
+    <update id="update">
+        UPDATE teacher
+        SET teacher_no = #{teacherNo},
+            name = #{name},
+            gender = #{gender},
+            title = #{title},
+            phone = #{phone},
+            email = #{email},
+            dept = #{dept}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM teacher WHERE id = #{id}
+    </delete>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM teacher
+    </select>
+</mapper>

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.sms.mapper.ScoreMapper">
+
+    <sql id="whereClause">
+        <where>
+            <if test="courseId != null">
+                AND sc.course_id = #{courseId}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (s.name LIKE CONCAT('%', #{keyword}, '%')
+                     OR s.student_no LIKE CONCAT('%', #{keyword}, '%')
+                     OR c.course_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+    </sql>
+
+    <select id="list" resultType="Score">
+        SELECT sc.*, s.student_no AS studentNo, s.name AS studentName, cl.class_name AS className,
+               c.course_no AS courseNo, c.course_name AS courseName, c.credit AS credit
+        FROM score sc
+        JOIN student s ON sc.student_id = s.id
+        LEFT JOIN class_info cl ON s.class_id = cl.id
+        JOIN course c ON sc.course_id = c.id
+        <include refid="whereClause"/>
+        ORDER BY sc.id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*)
+        FROM score sc
+        JOIN student s ON sc.student_id = s.id
+        JOIN course c ON sc.course_id = c.id
+        <include refid="whereClause"/>
+    </select>
+
+    <select id="findByStudentAndCourse" resultType="Score">
+        SELECT * FROM score WHERE student_id = #{studentId} AND course_id = #{courseId}
+    </select>
+
+    <select id="listByStudent" resultType="Score">
+        SELECT sc.*, c.course_no AS courseNo, c.course_name AS courseName, c.credit AS credit
+        FROM score sc
+        JOIN course c ON sc.course_id = c.id
+        WHERE sc.student_id = #{studentId}
+        ORDER BY c.course_no
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO score (student_id, course_id, usual_score, exam_score, total_score)
+        VALUES (#{studentId}, #{courseId}, #{usualScore}, #{examScore}, #{totalScore})
+    </insert>
+
+    <update id="update">
+        UPDATE score
+        SET usual_score = #{usualScore},
+            exam_score = #{examScore},
+            total_score = #{totalScore}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM score WHERE id = #{id}
+    </delete>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM score
+    </select>
+
+    <select id="distribution" resultType="com.example.sms.common.StatItem">
+        SELECT CASE
+                   WHEN total_score &gt;= 90 THEN '90分以上'
+                   WHEN total_score &gt;= 80 THEN '80-89分'
+                   WHEN total_score &gt;= 70 THEN '70-79分'
+                   WHEN total_score &gt;= 60 THEN '60-69分'
+                   ELSE '60分以下'
+               END AS name,
+               COUNT(*) AS value,
+               MIN(total_score) AS sortNo
+        FROM score
+        GROUP BY name
+        ORDER BY sortNo DESC
+    </select>
+
+    <select id="avgByCourse" resultType="com.example.sms.common.StatItem">
+        SELECT c.course_name AS name, ROUND(AVG(sc.total_score), 1) AS value
+        FROM score sc
+        JOIN course c ON sc.course_id = c.id
+        GROUP BY c.id, c.course_name
+        ORDER BY value DESC
+    </select>
+
+    <select id="passRate" resultType="java.lang.Double">
+        SELECT ROUND(SUM(CASE WHEN total_score &gt;= 60 THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 1)
+        FROM score
+    </select>
+
+    <select id="avgScore" resultType="java.lang.Double">
+        SELECT ROUND(AVG(total_score), 1) FROM score
+    </select>
+</mapper>

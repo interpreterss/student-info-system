@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.sms.mapper.StudentMapper">
+
+    <sql id="whereClause">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (s.student_no LIKE CONCAT('%', #{keyword}, '%')
+                     OR s.name LIKE CONCAT('%', #{keyword}, '%')
+                     OR s.phone LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="classId != null">
+                AND s.class_id = #{classId}
+            </if>
+        </where>
+    </sql>
+
+    <select id="list" resultType="Student">
+        SELECT s.*, c.class_name AS className, c.major AS major
+        FROM student s
+        LEFT JOIN class_info c ON s.class_id = c.id
+        <include refid="whereClause"/>
+        ORDER BY s.id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*)
+        FROM student s
+        <include refid="whereClause"/>
+    </select>
+
+    <select id="findById" resultType="Student">
+        SELECT s.*, c.class_name AS className, c.major AS major
+        FROM student s
+        LEFT JOIN class_info c ON s.class_id = c.id
+        WHERE s.id = #{id}
+    </select>
+
+    <select id="findByStudentNo" resultType="Student">
+        SELECT * FROM student WHERE student_no = #{studentNo}
+    </select>
+
+    <select id="listAll" resultType="Student">
+        SELECT s.*, c.class_name AS className
+        FROM student s
+        LEFT JOIN class_info c ON s.class_id = c.id
+        ORDER BY s.student_no
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO student (student_no, name, gender, birthday, phone, email, class_id, enroll_date, status)
+        VALUES (#{studentNo}, #{name}, #{gender}, #{birthday}, #{phone}, #{email}, #{classId}, #{enrollDate}, #{status})
+    </insert>
+
+    <update id="update">
+        UPDATE student
+        SET student_no = #{studentNo},
+            name = #{name},
+            gender = #{gender},
+            birthday = #{birthday},
+            phone = #{phone},
+            email = #{email},
+            class_id = #{classId},
+            enroll_date = #{enrollDate},
+            status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM student WHERE id = #{id}
+    </delete>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM student
+    </select>
+
+    <select id="countByClassId" resultType="long">
+        SELECT COUNT(*) FROM student WHERE class_id = #{classId}
+    </select>
+
+    <select id="countGroupByClass" resultType="com.example.sms.common.StatItem">
+        SELECT c.class_name AS name, COUNT(s.id) AS value
+        FROM class_info c
+        LEFT JOIN student s ON s.class_id = c.id
+        GROUP BY c.id, c.class_name
+        ORDER BY c.id
+    </select>
+</mapper>

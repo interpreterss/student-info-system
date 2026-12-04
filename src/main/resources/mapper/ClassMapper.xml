@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.sms.mapper.ClassMapper">
+
+    <select id="list" resultType="Clazz">
+        SELECT c.*, t.name AS teacherName,
+               (SELECT COUNT(*) FROM student s WHERE s.class_id = c.id) AS studentCount
+        FROM class_info c
+        LEFT JOIN teacher t ON c.teacher_id = t.id
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (c.class_no LIKE CONCAT('%', #{keyword}, '%')
+                     OR c.class_name LIKE CONCAT('%', #{keyword}, '%')
+                     OR c.major LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY c.id
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM class_info c
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (c.class_no LIKE CONCAT('%', #{keyword}, '%')
+                     OR c.class_name LIKE CONCAT('%', #{keyword}, '%')
+                     OR c.major LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+    </select>
+
+    <select id="findById" resultType="Clazz">
+        SELECT * FROM class_info WHERE id = #{id}
+    </select>
+
+    <select id="listAll" resultType="Clazz">
+        SELECT * FROM class_info ORDER BY class_no
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO class_info (class_no, class_name, major, grade, teacher_id, remark)
+        VALUES (#{classNo}, #{className}, #{major}, #{grade}, #{teacherId}, #{remark})
+    </insert>
+
+    <update id="update">
+        UPDATE class_info
+        SET class_no = #{classNo},
+            class_name = #{className},
+            major = #{major},
+            grade = #{grade},
+            teacher_id = #{teacherId},
+            remark = #{remark}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM class_info WHERE id = #{id}
+    </delete>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM class_info
+    </select>
+</mapper>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/layout :: head('数据概览')}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{common/layout :: sidebar('index')}"></aside>
+    <main class="main">
+        <header th:replace="~{common/layout :: topbar}"></header>
+        <div class="content">
+
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <div class="label">学生总数</div>
+                    <div class="value" th:text="${studentCount}">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">教师总数</div>
+                    <div class="value" th:text="${teacherCount}">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">班级数量</div>
+                    <div class="value" th:text="${classCount}">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">开设课程</div>
+                    <div class="value" th:text="${courseCount}">0</div>
+                </div>
+            </div>
+
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <div class="label">选课记录</div>
+                    <div class="value" th:text="${selectionCount}">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">成绩记录</div>
+                    <div class="value" th:text="${scoreCount}">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">总评平均分</div>
+                    <div class="value" th:text="${avgScore}">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">及格率</div>
+                    <div class="value"><span th:text="${passRate}">0</span><small>%</small></div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">班级人数分布</div>
+                    <div class="card-body">
+                        <div class="bar-list">
+                            <div class="bar-item" th:each="item : ${classDist}">
+                                <div class="bar-label">
+                                    <span th:text="${item.name}">班级</span>
+                                    <span th:text="${item.valueText} + ' 人'">0 人</span>
+                                </div>
+                                <div class="bar-track">
+                                    <div class="bar-fill"
+                                         th:style="'width:' + ${classMax == 0 ? 0 : item.value * 100 / classMax} + '%'"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">成绩分段分布</div>
+                    <div class="card-body">
+                        <div class="bar-list">
+                            <div class="bar-item" th:each="item : ${scoreDist}">
+                                <div class="bar-label">
+                                    <span th:text="${item.name}">分段</span>
+                                    <span th:text="${item.valueText} + ' 人次'">0 人次</span>
+                                </div>
+                                <div class="bar-track">
+                                    <div class="bar-fill"
+                                         th:style="'width:' + ${scoreMax == 0 ? 0 : item.value * 100 / scoreMax} + '%'"></div>
+                                </div>
+                            </div>
+                            <div class="empty" th:if="${#lists.isEmpty(scoreDist)}">暂无成绩数据</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">各课程平均分</div>
+                <div class="card-body">
+                    <div class="bar-list">
+                        <div class="bar-item" th:each="item : ${courseAvg}">
+                            <div class="bar-label">
+                                <span th:text="${item.name}">课程</span>
+                                <span th:text="${item.valueText} + ' 分'">0 分</span>
+                            </div>
+                            <div class="bar-track">
+                                <div class="bar-fill"
+                                     th:style="'width:' + ${item.value} + '%'"></div>
+                            </div>
+                        </div>
+                        <div class="empty" th:if="${#lists.isEmpty(courseAvg)}">暂无成绩数据</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+</body>
+</html>

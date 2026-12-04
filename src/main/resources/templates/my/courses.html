@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/layout :: head('我的选课')}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{common/layout :: sidebar('mycourses')}"></aside>
+    <main class="main">
+        <header th:replace="~{common/layout :: topbar}"></header>
+        <div class="content">
+
+            <div class="alert alert-success" th:if="${msg}" th:text="${msg}"></div>
+            <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span>已选课程</span>
+                    <span style="color:#7b8798;font-weight:400"
+                          th:text="${'共 ' + #lists.size(myList) + ' 门，合计 ' + totalCredit + ' 学分'}"></span>
+                </div>
+                <div class="card-body">
+                    <div class="table-wrap">
+                        <table class="data">
+                            <thead>
+                            <tr>
+                                <th>课程编号</th>
+                                <th>课程名称</th>
+                                <th>学分</th>
+                                <th>类型</th>
+                                <th>任课教师</th>
+                                <th>选课时间</th>
+                                <th>操作</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="s : ${myList}">
+                                <td th:text="${s.courseNo}">K001</td>
+                                <td th:text="${s.courseName}">高等数学</td>
+                                <td th:text="${s.credit}">4.0</td>
+                                <td th:text="${s.courseType}">必修</td>
+                                <td th:text="${s.teacherName}">张伟</td>
+                                <td th:text="${s.selectTime != null ? #dates.format(s.selectTime,'yyyy-MM-dd') : ''}">2026-09-05</td>
+                                <td class="actions">
+                                    <form style="display:inline" method="post" th:action="@{/my/drop}"
+                                          onsubmit="return confirm('确认退选该课程吗？')">
+                                        <input type="hidden" name="courseId" th:value="${s.courseId}">
+                                        <button class="btn-link danger" type="submit">退课</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(myList)}">
+                                <td colspan="7" class="empty">还没有选课，去下方选择课程吧</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span>可选课程</span>
+                </div>
+                <div class="card-body">
+                    <form class="filter-bar" method="get" th:action="@{/my/courses}">
+                        <input type="text" name="keyword" th:value="${keyword}" placeholder="课程编号 / 名称">
+                        <button class="btn btn-primary" type="submit">查询</button>
+                        <a class="btn" th:href="@{/my/courses}">重置</a>
+                    </form>
+
+                    <div class="table-wrap">
+                        <table class="data">
+                            <thead>
+                            <tr>
+                                <th>课程编号</th>
+                                <th>课程名称</th>
+                                <th>学分</th>
+                                <th>类型</th>
+                                <th>任课教师</th>
+                                <th>容量</th>
+                                <th>操作</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="c : ${selectable}">
+                                <td th:text="${c.courseNo}">K001</td>
+                                <td th:text="${c.courseName}">高等数学</td>
+                                <td th:text="${c.credit}">4.0</td>
+                                <td th:text="${c.courseType}">必修</td>
+                                <td th:text="${c.teacherName}">张伟</td>
+                                <td th:text="${c.selectedCount + ' / ' + c.capacity}">0 / 60</td>
+                                <td class="actions">
+                                    <form style="display:inline" method="post" th:action="@{/my/select}">
+                                        <input type="hidden" name="courseId" th:value="${c.id}">
+                                        <button class="btn btn-sm btn-primary" type="submit">选课</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(selectable)}">
+                                <td colspan="7" class="empty">没有可选课程</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+</body>
+</html>
