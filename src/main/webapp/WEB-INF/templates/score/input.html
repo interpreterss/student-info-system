@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/layout :: head('成绩录入')}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{common/layout :: sidebar('score')}"></aside>
+    <main class="main">
+        <header th:replace="~{common/layout :: topbar}"></header>
+        <div class="content">
+
+            <div class="alert alert-success" th:if="${msg}" th:text="${msg}"></div>
+            <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span>选择课程</span>
+                    <a class="btn" th:href="@{/score}">返回成绩列表</a>
+                </div>
+                <div class="card-body">
+                    <form class="filter-bar" method="get" th:action="@{/score/input}">
+                        <select name="courseId" required>
+                            <option value="">请选择课程</option>
+                            <option th:each="c : ${courses}" th:value="${c.id}"
+                                    th:text="${c.courseNo + ' ' + c.courseName + '（' + c.teacherName + '）'}"
+                                    th:selected="${courseId != null and c.id == courseId}"></option>
+                        </select>
+                        <button class="btn btn-primary" type="submit">加载学生名单</button>
+                        <span class="spacer"></span>
+                        <span style="color:#7b8798" th:if="${course != null}"
+                              th:text="${'平时成绩占 30%，期末成绩占 70%，总评自动计算'}"></span>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card" th:if="${course != null}">
+                <div class="card-header">
+                    <span th:text="${course.courseName + ' - 成绩录入'}">成绩录入</span>
+                    <span style="color:#7b8798;font-weight:400"
+                          th:text="${'课程编号 ' + course.courseNo + ' ｜ 学分 ' + course.credit}"></span>
+                </div>
+                <div class="card-body">
+                    <form method="post" th:action="@{/score/save}">
+                        <input type="hidden" name="courseId" th:value="${course.id}">
+                        <div class="table-wrap">
+                            <table class="data">
+                                <thead>
+                                <tr>
+                                    <th>学号</th>
+                                    <th>姓名</th>
+                                    <th>班级</th>
+                                    <th>平时成绩（30%）</th>
+                                    <th>期末成绩（70%）</th>
+                                    <th>当前总评</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="s : ${scores}">
+                                    <td th:text="${s.studentNo}">S2023001</td>
+                                    <td th:text="${s.studentName}">王小明</td>
+                                    <td th:text="${s.className}">计算机2301</td>
+                                    <td>
+                                        <input type="hidden" name="studentIds" th:value="${s.studentId}">
+                                        <input type="number" step="0.5" min="0" max="100" name="usualScores"
+                                               th:value="${s.usualScore}" style="width:110px;height:30px;padding:0 8px;border:1px solid #d7dfea;border-radius:4px">
+                                    </td>
+                                    <td>
+                                        <input type="number" step="0.5" min="0" max="100" name="examScores"
+                                               th:value="${s.examScore}" style="width:110px;height:30px;padding:0 8px;border:1px solid #d7dfea;border-radius:4px">
+                                    </td>
+                                    <td th:text="${s.totalScore != null ? s.totalScore : '-'}">-</td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(scores)}">
+                                    <td colspan="6" class="empty">该课程还没有学生选课，请先在选课管理中选课</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="form-actions" th:if="${!#lists.isEmpty(scores)}">
+                            <button class="btn btn-primary" type="submit">保存成绩</button>
+                            <span style="color:#7b8798;font-size:12px">留空的记录将自动跳过</span>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+</body>
+</html>

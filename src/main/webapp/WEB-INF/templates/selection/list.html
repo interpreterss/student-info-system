@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/layout :: head('选课管理')}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{common/layout :: sidebar('selection')}"></aside>
+    <main class="main">
+        <header th:replace="~{common/layout :: topbar}"></header>
+        <div class="content">
+
+            <div class="alert alert-success" th:if="${msg}" th:text="${msg}"></div>
+            <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span>代学生选课</span>
+                </div>
+                <div class="card-body">
+                    <form class="filter-bar" method="post" th:action="@{/selection/add}">
+                        <select name="studentId" required>
+                            <option value="">选择学生</option>
+                            <option th:each="s : ${students}" th:value="${s.id}"
+                                    th:text="${s.studentNo + ' ' + s.name}"></option>
+                        </select>
+                        <select name="courseId" required>
+                            <option value="">选择课程</option>
+                            <option th:each="c : ${courses}" th:value="${c.id}"
+                                    th:text="${c.courseName + '（' + c.courseType + '）'}"></option>
+                        </select>
+                        <button class="btn btn-primary" type="submit">确认选课</button>
+                        <span class="spacer"></span>
+                        <a class="btn" th:href="@{/score/input}">成绩录入</a>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span>选课记录</span>
+                </div>
+                <div class="card-body">
+                    <form class="filter-bar" method="get" th:action="@{/selection}">
+                        <input type="text" name="keyword" th:value="${keyword}" placeholder="学号 / 姓名 / 课程">
+                        <select name="courseId">
+                            <option value="">全部课程</option>
+                            <option th:each="c : ${courses}" th:value="${c.id}" th:text="${c.courseName}"
+                                    th:selected="${courseId != null and c.id == courseId}"></option>
+                        </select>
+                        <button class="btn btn-primary" type="submit">查询</button>
+                        <a class="btn" th:href="@{/selection}">重置</a>
+                        <span class="spacer"></span>
+                        <span style="color:#7b8798">共 <b th:text="${page.total}">0</b> 条记录</span>
+                    </form>
+
+                    <div class="table-wrap">
+                        <table class="data">
+                            <thead>
+                            <tr>
+                                <th>学号</th>
+                                <th>姓名</th>
+                                <th>班级</th>
+                                <th>课程编号</th>
+                                <th>课程名称</th>
+                                <th>学分</th>
+                                <th>任课教师</th>
+                                <th>选课时间</th>
+                                <th>操作</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="s : ${page.list}">
+                                <td th:text="${s.studentNo}">S2023001</td>
+                                <td th:text="${s.studentName}">王小明</td>
+                                <td th:text="${s.className}">计算机2301</td>
+                                <td th:text="${s.courseNo}">K001</td>
+                                <td th:text="${s.courseName}">高等数学</td>
+                                <td th:text="${s.credit}">4.0</td>
+                                <td th:text="${s.teacherName}">张伟</td>
+                                <td th:text="${s.selectTime != null ? #dates.format(s.selectTime,'yyyy-MM-dd HH:mm') : ''}">2026-09-05</td>
+                                <td class="actions">
+                                    <form style="display:inline" method="post" th:action="@{/selection/delete}"
+                                          onsubmit="return confirm('确认删除该选课记录吗？')">
+                                        <input type="hidden" name="id" th:value="${s.id}">
+                                        <button class="btn-link danger" type="submit">删除</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(page.list)}">
+                                <td colspan="9" class="empty">暂无选课记录</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="pagination" th:if="${page.pages > 0}">
+                        <span th:text="${'共 ' + page.total + ' 条 / ' + page.pages + ' 页'}"></span>
+                        <a class="page-btn" th:classappend="${!page.hasPrev} ? 'disabled' : ''"
+                           th:href="@{/selection(pageNum=${page.prevPage}, keyword=${keyword}, courseId=${courseId})}">上一页</a>
+                        <span th:text="${page.pageNum + ' / ' + page.pages}"></span>
+                        <a class="page-btn" th:classappend="${!page.hasNext} ? 'disabled' : ''"
+                           th:href="@{/selection(pageNum=${page.nextPage}, keyword=${keyword}, courseId=${courseId})}">下一页</a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+</body>
+</html>

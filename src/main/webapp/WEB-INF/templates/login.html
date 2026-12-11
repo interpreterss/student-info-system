@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 学生信息管理系统</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="login-page">
+    <div class="login-box">
+        <h1>学生信息管理系统</h1>
+        <div class="sub">Student Information Management System</div>
+
+        <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+
+        <form method="post" th:action="@{/login}">
+            <div class="form-item">
+                <label>登录账号</label>
+                <input type="text" name="username" th:value="${username}" placeholder="请输入账号" required autofocus>
+            </div>
+            <div class="form-item">
+                <label>登录密码</label>
+                <input type="password" name="password" value="admin123" placeholder="请输入密码" required>
+            </div>
+            <button class="btn btn-primary" type="submit">登 录</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

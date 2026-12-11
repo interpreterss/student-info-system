@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/layout :: head('数据概览')}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{common/layout :: sidebar('index')}"></aside>
+    <main class="main">
+        <header th:replace="~{common/layout :: topbar}"></header>
+        <div class="content">
+
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <div class="label">已选课程</div>
+                    <div class="value"><span th:text="${#lists.size(mySelections)}">0</span><small>门</small></div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">已修学分</div>
+                    <div class="value" th:text="${totalCredit}">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">平均分</div>
+                    <div class="value" th:text="${avgScore}">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">及格课程</div>
+                    <div class="value"><span th:text="${passedCount}">0</span><small>门</small></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span>我的成绩</span>
+                    <a class="btn btn-sm" th:href="@{/my/scores}">查看全部</a>
+                </div>
+                <div class="card-body">
+                    <div class="table-wrap">
+                        <table class="data">
+                            <thead>
+                            <tr>
+                                <th>课程编号</th>
+                                <th>课程名称</th>
+                                <th>学分</th>
+                                <th>总评成绩</th>
+                                <th>等级</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="s : ${myScores}">
+                                <td th:text="${s.courseNo}">K001</td>
+                                <td th:text="${s.courseName}">高等数学</td>
+                                <td th:text="${s.credit}">4.0</td>
+                                <td th:text="${s.totalScore}">0</td>
+                                <td>
+                                    <span class="badge" th:classappend="${s.passed} ? 'green' : 'red'"
+                                          th:text="${s.level}">优秀</span>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(myScores)}">
+                                <td colspan="5" class="empty">暂无成绩数据</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span>我的选课</span>
+                    <a class="btn btn-sm" th:href="@{/my/courses}">去选课</a>
+                </div>
+                <div class="card-body">
+                    <div class="table-wrap">
+                        <table class="data">
+                            <thead>
+                            <tr>
+                                <th>课程编号</th>
+                                <th>课程名称</th>
+                                <th>学分</th>
+                                <th>任课教师</th>
+                                <th>课程类型</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="c : ${mySelections}">
+                                <td th:text="${c.courseNo}">K001</td>
+                                <td th:text="${c.courseName}">高等数学</td>
+                                <td th:text="${c.credit}">4.0</td>
+                                <td th:text="${c.teacherName}">张伟</td>
+                                <td th:text="${c.courseType}">必修</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(mySelections)}">
+                                <td colspan="5" class="empty">还没有选课</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>操作失败</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="error-page">
+    <h1 th:text="${code}">操作失败</h1>
+    <p th:text="${message}">错误信息</p>
+    <div>
+        <a class="btn btn-primary" th:href="@{/index}">返回首页</a>
+        <a class="btn" href="javascript:history.back()">返回上一页</a>
+    </div>
+</div>
+</body>
+</html>

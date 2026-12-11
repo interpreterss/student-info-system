@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/layout :: head('成绩管理')}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{common/layout :: sidebar('score')}"></aside>
+    <main class="main">
+        <header th:replace="~{common/layout :: topbar}"></header>
+        <div class="content">
+
+            <div class="alert alert-success" th:if="${msg}" th:text="${msg}"></div>
+            <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span>成绩列表</span>
+                    <a class="btn btn-primary" th:href="@{/score/input}">录入 / 修改成绩</a>
+                </div>
+                <div class="card-body">
+                    <form class="filter-bar" method="get" th:action="@{/score}">
+                        <input type="text" name="keyword" th:value="${keyword}" placeholder="学号 / 姓名 / 课程">
+                        <select name="courseId">
+                            <option value="">全部课程</option>
+                            <option th:each="c : ${courses}" th:value="${c.id}" th:text="${c.courseName}"
+                                    th:selected="${courseId != null and c.id == courseId}"></option>
+                        </select>
+                        <button class="btn btn-primary" type="submit">查询</button>
+                        <a class="btn" th:href="@{/score}">重置</a>
+                        <span class="spacer"></span>
+                        <span style="color:#7b8798">共 <b th:text="${page.total}">0</b> 条记录</span>
+                    </form>
+
+                    <div class="table-wrap">
+                        <table class="data">
+                            <thead>
+                            <tr>
+                                <th>学号</th>
+                                <th>姓名</th>
+                                <th>班级</th>
+                                <th>课程编号</th>
+                                <th>课程名称</th>
+                                <th>学分</th>
+                                <th>平时成绩</th>
+                                <th>期末成绩</th>
+                                <th>总评成绩</th>
+                                <th>等级</th>
+                                <th>操作</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="s : ${page.list}">
+                                <td th:text="${s.studentNo}">S2023001</td>
+                                <td th:text="${s.studentName}">王小明</td>
+                                <td th:text="${s.className}">计算机2301</td>
+                                <td th:text="${s.courseNo}">K001</td>
+                                <td th:text="${s.courseName}">高等数学</td>
+                                <td th:text="${s.credit}">4.0</td>
+                                <td th:text="${s.usualScore}">0</td>
+                                <td th:text="${s.examScore}">0</td>
+                                <td><b th:text="${s.totalScore}">0</b></td>
+                                <td>
+                                    <span class="badge" th:classappend="${s.passed} ? 'green' : 'red'"
+                                          th:text="${s.level}">优秀</span>
+                                </td>
+                                <td class="actions">
+                                    <form style="display:inline" method="post" th:action="@{/score/delete}"
+                                          onsubmit="return confirm('确认删除该成绩记录吗？')">
+                                        <input type="hidden" name="id" th:value="${s.id}">
+                                        <button class="btn-link danger" type="submit">删除</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(page.list)}">
+                                <td colspan="11" class="empty">暂无成绩数据</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="pagination" th:if="${page.pages > 0}">
+                        <span th:text="${'共 ' + page.total + ' 条 / ' + page.pages + ' 页'}"></span>
+                        <a class="page-btn" th:classappend="${!page.hasPrev} ? 'disabled' : ''"
+                           th:href="@{/score(pageNum=${page.prevPage}, keyword=${keyword}, courseId=${courseId})}">上一页</a>
+                        <span th:text="${page.pageNum + ' / ' + page.pages}"></span>
+                        <a class="page-btn" th:classappend="${!page.hasNext} ? 'disabled' : ''"
+                           th:href="@{/score(pageNum=${page.nextPage}, keyword=${keyword}, courseId=${courseId})}">下一页</a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+</body>
+</html>

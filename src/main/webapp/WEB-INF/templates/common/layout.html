@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' - 学生信息管理系统'">学生信息管理系统</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<aside class="sidebar" th:fragment="sidebar(active)">
+    <div class="logo"><span>学</span>学生信息系统</div>
+
+    <div class="menu-group">工作台</div>
+    <a class="menu-item" th:classappend="${active == 'index'} ? 'active' : ''" th:href="@{/index}">数据概览</a>
+
+    <div class="menu-group" th:if="${session.loginRole != 'STUDENT'}">信息管理</div>
+    <a class="menu-item" th:if="${session.loginRole != 'STUDENT'}"
+       th:classappend="${active == 'student'} ? 'active' : ''" th:href="@{/student}">学生管理</a>
+    <a class="menu-item" th:if="${session.loginRole != 'STUDENT'}"
+       th:classappend="${active == 'class'} ? 'active' : ''" th:href="@{/class}">班级管理</a>
+    <a class="menu-item" th:if="${session.loginRole == 'ADMIN'}"
+       th:classappend="${active == 'teacher'} ? 'active' : ''" th:href="@{/teacher}">教师管理</a>
+    <a class="menu-item" th:if="${session.loginRole != 'STUDENT'}"
+       th:classappend="${active == 'course'} ? 'active' : ''" th:href="@{/course}">课程管理</a>
+
+    <div class="menu-group" th:if="${session.loginRole != 'STUDENT'}">教学管理</div>
+    <a class="menu-item" th:if="${session.loginRole != 'STUDENT'}"
+       th:classappend="${active == 'selection'} ? 'active' : ''" th:href="@{/selection}">选课管理</a>
+    <a class="menu-item" th:if="${session.loginRole != 'STUDENT'}"
+       th:classappend="${active == 'score'} ? 'active' : ''" th:href="@{/score}">成绩管理</a>
+
+    <div class="menu-group" th:if="${session.loginRole == 'STUDENT'}">我的学业</div>
+    <a class="menu-item" th:if="${session.loginRole == 'STUDENT'}"
+       th:classappend="${active == 'mycourses'} ? 'active' : ''" th:href="@{/my/courses}">我的选课</a>
+    <a class="menu-item" th:if="${session.loginRole == 'STUDENT'}"
+       th:classappend="${active == 'myscores'} ? 'active' : ''" th:href="@{/my/scores}">我的成绩</a>
+
+    <div class="menu-group" th:if="${session.loginRole == 'ADMIN'}">系统管理</div>
+    <a class="menu-item" th:if="${session.loginRole == 'ADMIN'}"
+       th:classappend="${active == 'log'} ? 'active' : ''" th:href="@{/log}">操作日志</a>
+
+    <div class="sidebar-footer">计算机系统综合开发实训</div>
+</aside>
+
+<header class="topbar" th:fragment="topbar">
+    <div class="page-title">学生信息管理系统</div>
+    <div class="user-info">
+        <span class="avatar"
+              th:text="${session.loginUser.realName != null ? #strings.substring(session.loginUser.realName,0,1) : 'U'}">U</span>
+        <span th:text="${session.loginUser.realName + '（' + session.loginUser.roleName + '）'}">管理员</span>
+        <a class="btn btn-sm" th:href="@{/logout}">退出</a>
+    </div>
+</header>
+
+</body>
+</html>

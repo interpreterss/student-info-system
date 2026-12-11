@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/layout :: head('我的成绩')}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{common/layout :: sidebar('myscores')}"></aside>
+    <main class="main">
+        <header th:replace="~{common/layout :: topbar}"></header>
+        <div class="content">
+
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <div class="label">已修学分</div>
+                    <div class="value" th:text="${totalCredit}">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">已获学分</div>
+                    <div class="value" th:text="${passedCredit}">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">平均分</div>
+                    <div class="value" th:text="${avgScore}">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">平均绩点</div>
+                    <div class="value" th:text="${gpa}">0</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span>成绩明细</span>
+                    <span style="color:#7b8798;font-weight:400">总评 = 平时成绩 × 30% + 期末成绩 × 70%</span>
+                </div>
+                <div class="card-body">
+                    <div class="table-wrap">
+                        <table class="data">
+                            <thead>
+                            <tr>
+                                <th>课程编号</th>
+                                <th>课程名称</th>
+                                <th>学分</th>
+                                <th>平时成绩</th>
+                                <th>期末成绩</th>
+                                <th>总评成绩</th>
+                                <th>等级</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="s : ${scores}">
+                                <td th:text="${s.courseNo}">K001</td>
+                                <td th:text="${s.courseName}">高等数学</td>
+                                <td th:text="${s.credit}">4.0</td>
+                                <td th:text="${s.usualScore}">0</td>
+                                <td th:text="${s.examScore}">0</td>
+                                <td><b th:text="${s.totalScore}">0</b></td>
+                                <td>
+                                    <span class="badge" th:classappend="${s.passed} ? 'green' : 'red'"
+                                          th:text="${s.level}">优秀</span>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(scores)}">
+                                <td colspan="7" class="empty">暂无成绩数据</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+</body>
+</html>
