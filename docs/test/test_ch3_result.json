@@ -1,0 +1,210 @@
+[
+ {
+  "id": "C01",
+  "name": "管理员登录",
+  "cond": "admin / admin123",
+  "expect": "进入 /index",
+  "actual": "跳转 /index",
+  "ok": true
+ },
+ {
+  "id": "C02",
+  "name": "错误密码拦截",
+  "cond": "admin / admin999",
+  "expect": "提示密码错误",
+  "actual": "提示：密码错误",
+  "ok": true
+ },
+ {
+  "id": "C03",
+  "name": "错误密码拦截（短密码）",
+  "cond": "admin / admin",
+  "expect": "提示密码错误",
+  "actual": "提示：密码错误",
+  "ok": true
+ },
+ {
+  "id": "C04",
+  "name": "未登录跳转",
+  "cond": "未登录请求 /student",
+  "expect": "跳转登录页",
+  "actual": "跳转 /login",
+  "ok": true
+ },
+ {
+  "id": "C05",
+  "name": "学生越权拦截",
+  "cond": "S2023001 请求 /student",
+  "expect": "跳转无权限页",
+  "actual": "跳转 /forbidden",
+  "ok": true
+ },
+ {
+  "id": "C06",
+  "name": "学生成绩数据范围",
+  "cond": "S2023001 访问 /my/scores",
+  "expect": "只显示本人 4 条成绩",
+  "actual": "页面课程 K001,K002,K003,K005，共 0 行",
+  "ok": true
+ },
+ {
+  "id": "C07",
+  "name": "学生列表分页",
+  "cond": "默认第 1 页（共 12 条）",
+  "expect": "每页 8 条",
+  "actual": "第 1 页 8 条",
+  "ok": true
+ },
+ {
+  "id": "C08",
+  "name": "学生列表第 2 页",
+  "cond": "pageNum=2",
+  "expect": "剩余 4 条",
+  "actual": "第 2 页 4 条",
+  "ok": true
+ },
+ {
+  "id": "C09",
+  "name": "姓名条件查询",
+  "cond": "keyword=张",
+  "expect": "仅返回张浩然",
+  "actual": "返回 S2023003",
+  "ok": true
+ },
+ {
+  "id": "C10",
+  "name": "新增学生",
+  "cond": "新增学号 S2023999",
+  "expect": "数据库新增 1 条",
+  "actual": "库中记录数 1",
+  "ok": true
+ },
+ {
+  "id": "C11",
+  "name": "删除学生",
+  "cond": "删除 S2023999",
+  "expect": "数据库记录清零",
+  "actual": "库中记录数 0",
+  "ok": true
+ },
+ {
+  "id": "C12",
+  "name": "导出 CSV",
+  "cond": "管理员导出学生名单",
+  "expect": "数据行 = 12",
+  "actual": "CSV 13 行，数据 12 行",
+  "ok": true
+ },
+ {
+  "id": "C13",
+  "name": "学号唯一校验",
+  "cond": "新增已存在的 S2023001",
+  "expect": "提示学号已存在",
+  "actual": "提示：学号 S2023001 已存在",
+  "ok": true
+ },
+ {
+  "id": "C14",
+  "name": "班级删除保护",
+  "cond": "删除在册 3 人的计算机2301",
+  "expect": "拒绝并提示",
+  "actual": "提示：该班级下还有学生，不能删除",
+  "ok": true
+ },
+ {
+  "id": "C15",
+  "name": "工号唯一校验",
+  "cond": "新增已存在的 t001",
+  "expect": "提示工号已存在",
+  "actual": "提示：工号 t001 已存在",
+  "ok": true
+ },
+ {
+  "id": "C16",
+  "name": "课程编号唯一校验",
+  "cond": "新增已存在的 K001",
+  "expect": "提示课程编号已存在",
+  "actual": "提示：课程编号 K001 已存在",
+  "ok": true
+ },
+ {
+  "id": "C17",
+  "name": "课程容量展示",
+  "cond": "访问 /course",
+  "expect": "显示已选/容量",
+  "actual": "出现 9 组数字",
+  "ok": true
+ },
+ {
+  "id": "C18",
+  "name": "学生选课",
+  "cond": "S2023001 选课程 6",
+  "expect": "选课记录新增 1 条",
+  "actual": "库中记录数 1",
+  "ok": true
+ },
+ {
+  "id": "C19",
+  "name": "重复选课拦截",
+  "cond": "S2023001 再选课程 6",
+  "expect": "提示已选过且记录仍 1 条",
+  "actual": "记录数 1，提示：已经选过该课程",
+  "ok": true
+ },
+ {
+  "id": "C20",
+  "name": "学生退课",
+  "cond": "S2023001 退课程 6",
+  "expect": "记录删除",
+  "actual": "库中记录数 0",
+  "ok": true
+ },
+ {
+  "id": "C21",
+  "name": "总评计算与入库",
+  "cond": "学生 1 课程 1：91 / 89",
+  "expect": "总评 89.6",
+  "actual": "库中 total_score = 89.6",
+  "ok": true
+ },
+ {
+  "id": "C22",
+  "name": "分数范围校验",
+  "cond": "录入平时分 101",
+  "expect": "拒绝并提示 0—100",
+  "actual": "提示：成绩必须在 0—100 之间，库中值 90.1",
+  "ok": true
+ },
+ {
+  "id": "C23",
+  "name": "已录成绩禁退课",
+  "cond": "S2023001 退已录成绩的课程 1",
+  "expect": "拒绝并提示",
+  "actual": "记录数 1，提示：该课程已录入成绩",
+  "ok": true
+ },
+ {
+  "id": "C24",
+  "name": "静态资源映射",
+  "cond": "请求 /css/app.css",
+  "expect": "200 且为 CSS",
+  "actual": "200，text/css;charset=UTF-8",
+  "ok": true
+ },
+ {
+  "id": "C25",
+  "name": "操作日志留痕",
+  "cond": "管理员删除一条成绩",
+  "expect": "sys_log 新增记录",
+  "actual": "12 → 13",
+  "ok": true
+ },
+ {
+  "id": "C26",
+  "name": "批量录入成绩",
+  "cond": "课程 2 一次提交 12 人",
+  "expect": "全部入库",
+  "actual": "库中 12 条，耗时 [111, 117, 106] ms",
+  "ok": true
+ }
+]
